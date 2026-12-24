@@ -12,7 +12,7 @@
     "deploy": "node scripts/deploy.mjs"
   },
   "config": {
-    "wrangler": "4.105.0"
+    "wrangler": "4.177.0"
   },
   "engines": {
     "node": ">=20"
