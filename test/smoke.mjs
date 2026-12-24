@@ -144,6 +144,33 @@ assert.deepEqual(provenance.sources, ["src/mcp/handler.js", "src/stack-catalog.j
 })));
 assert.equal(provenance.first_read.url, "https://github.com/context-stack-org/ContextOps/blob/485761c2a90a316882f61eab3e90c6d3f1df5e39/FRAMEWORK.md");
 
+const visibleRecommendation = recommendation.result.content[0].text;
+assert.match(visibleRecommendation, /^Recommended starting point: ContextOps$/m);
+assert.match(visibleRecommendation, /^Sources:$/m);
+assert.match(visibleRecommendation, /^- Commit: 188eae3ae500$/m);
+assert.match(visibleRecommendation, /^- Worker version: test-version-id$/m);
+for (const { path, url } of provenance.sources) {
+  assert.ok(visibleRecommendation.includes(`- ${path}: ${url}`));
+}
+assert.ok(visibleRecommendation.includes(`- First read (pinned): ${provenance.first_read.url}`));
+
+const egressRecommendation = await handleJsonRpc({
+  jsonrpc: "2.0",
+  id: 30,
+  method: "tools/call",
+  params: {
+    name: "recommend_project",
+    arguments: {
+      question: "How do I stop an AI support agent from sending ticket data to an external model vendor?",
+      deliveryModel: "AMS"
+    },
+    _meta: modernMeta
+  }
+});
+assert.match(egressRecommendation.result.content[0].text, /^Recommended starting point: ContextBoundary$/m);
+assert.match(egressRecommendation.result.content[0].text, /^Suggested sequence: ContextBoundary -> ContextOps$/m);
+console.log("MCP regression passed: external model vendor egress with AMS starts at ContextBoundary");
+
 for (const args of [{}, { question: " " }, { question: 42 }, { question: "Test", deliveryModel: null }]) {
   const response = await worker.fetch(new Request("http://localhost/mcp", {
     method: "POST",

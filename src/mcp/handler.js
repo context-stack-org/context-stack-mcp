@@ -255,9 +255,10 @@ async function callTool(params, context = {}) {
         throw invalidParams("Provide a non-empty question and an optional string deliveryModel.", { httpStatus: 400 });
       }
       const { text, firstRead } = recommendProject(args.question, args.deliveryModel);
+      const provenance = recommendationProvenance(context.env, firstRead);
       return {
-        ...textResult(text),
-        structuredContent: { provenance: recommendationProvenance(context.env, firstRead) }
+        ...textResult(`${text}\n\n${recommendationSources(provenance)}`),
+        structuredContent: { provenance }
       };
     }
 
@@ -338,14 +339,30 @@ function formatProject(projectName) {
   return `# ${project.name}\n\nKind: ${project.kind}\nRole: ${project.role}\nStatus: ${project.status}\nRepository: ${project.repo}\n\n${project.summary}\n\nCore documents:\n${docs}\n`;
 }
 
+function recommendationSources({ application_revision, worker_version_id, sources, first_read }) {
+  const lines = [
+    "Sources:",
+    `- Commit: ${application_revision}`,
+    `- Worker version: ${worker_version_id}`,
+    ...sources.map(({ path, url }) => `- ${path}: ${url}`)
+  ];
+  if (first_read) lines.push(`- First read (pinned): ${first_read.url}`);
+  return lines.join("\n");
+}
+
 function recommendProject(question = "", deliveryModel = "") {
   const text = `${question} ${deliveryModel}`.toLowerCase();
   const picks = [];
 
+  // Explicit egress intent in the question takes priority over delivery context.
+  const boundaryFirst = /\begress\b/i.test(question) ||
+    /\b(?:send(?:ing)?|shar(?:e|ing)|transfer(?:ring)?|forward(?:ing)?)\b[^.!?\n]*\b(?:to|with)\s+(?:(?:an?|the)\s+)?(?:external|third[- ]party)\b/i.test(question);
+  if (boundaryFirst) picks.push("ContextBoundary");
+
   if (matches(text, ["context", "ownership", "owner", "curate", "supply", "renew", "maturity", "operating model", "ams", "waterfall", "agile", "handover"])) {
     picks.push("ContextOps");
   }
-  if (matches(text, ["egress", "boundary", "data flow", "jurisdiction", "gdpr", "cloud act", "vendor", "tier", "sovereign", "pii", "regulated"])) {
+  if (!boundaryFirst && matches(text, ["egress", "boundary", "data flow", "jurisdiction", "gdpr", "cloud act", "vendor", "tier", "sovereign", "pii", "regulated"])) {
     picks.push("ContextBoundary");
   }
   if (matches(text, ["runtime", "run", "on-prem", "airgap", "airgapped", "hardware", "deploy", "compute", "narrate", "pipeline"])) {
