@@ -4,7 +4,7 @@
 
 ContextOps and ContextBoundary are the specification layer. contextboundary-gw, Sthala and Griha are reference implementations that apply it.
 
-The composition is defined once, in COMPOSITION.md: https://github.com/kannanokannan/context-stack/blob/main/COMPOSITION.md
+The composition is defined once, in COMPOSITION.md: https://github.com/context-stack-org/context-stack/blob/main/COMPOSITION.md
 
 context-stack-mcp exposes public resources, prompts, and safe guidance tools for AI clients. It does not store user prompts or assessment answers by default.
 
@@ -12,20 +12,20 @@ License: Apache 2.0. Status: v0.1 local implementation.
 
 ## Core
 
-- [README.md](https://github.com/kannanokannan/context-stack-mcp/blob/main/README.md): Project overview and local usage
-- [src/mcp/handler.js](https://github.com/kannanokannan/context-stack-mcp/blob/main/src/mcp/handler.js): MCP JSON-RPC method handler
-- [src/stack-catalog.js](https://github.com/kannanokannan/context-stack-mcp/blob/main/src/stack-catalog.js): Stack project catalog and resource map
-- [docs/DEPLOYMENT.md](https://github.com/kannanokannan/context-stack-mcp/blob/main/docs/DEPLOYMENT.md): Deployment and DNS notes
-- [docs/PRIVACY.md](https://github.com/kannanokannan/context-stack-mcp/blob/main/docs/PRIVACY.md): Privacy posture
-- [SECURITY.md](https://github.com/kannanokannan/context-stack-mcp/blob/main/SECURITY.md): Security posture and reporting
+- [README.md](https://github.com/context-stack-org/context-stack-mcp/blob/main/README.md): Project overview and local usage
+- [src/mcp/handler.js](https://github.com/context-stack-org/context-stack-mcp/blob/main/src/mcp/handler.js): MCP JSON-RPC method handler
+- [src/stack-catalog.js](https://github.com/context-stack-org/context-stack-mcp/blob/main/src/stack-catalog.js): Stack project catalog and resource map
+- [docs/DEPLOYMENT.md](https://github.com/context-stack-org/context-stack-mcp/blob/main/docs/DEPLOYMENT.md): Deployment and DNS notes
+- [docs/PRIVACY.md](https://github.com/context-stack-org/context-stack-mcp/blob/main/docs/PRIVACY.md): Privacy posture
+- [SECURITY.md](https://github.com/context-stack-org/context-stack-mcp/blob/main/SECURITY.md): Security posture and reporting
 
 ## Related projects
 
-- [context-stack](https://github.com/kannanokannan/context-stack): Canonical terminology, locked decisions, and family framing
-- [ContextOps](https://github.com/kannanokannan/ContextOps): AI context governance framework
-- [ContextBoundary](https://github.com/kannanokannan/ContextBoundary): Egress governance specification for AI data flows
-- [Sthala](https://github.com/kannanokannan/Sthala): Reference implementation for governed runtime placement
-- [Griha](https://github.com/kannanokannan/Griha): Reference implementation showing the stack principles composed into a working system
+- [context-stack](https://github.com/context-stack-org/context-stack): Canonical terminology, locked decisions, and family framing
+- [ContextOps](https://github.com/context-stack-org/ContextOps): AI context governance framework
+- [ContextBoundary](https://github.com/context-stack-org/ContextBoundary): Egress governance specification for AI data flows
+- [Sthala](https://github.com/context-stack-org/Sthala): Reference implementation for governed runtime placement
+- [Griha](https://github.com/context-stack-org/Griha): Reference implementation showing the stack principles composed into a working system
 
 ## Intended endpoint
 
