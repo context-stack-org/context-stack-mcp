@@ -9,7 +9,10 @@
     "start": "node src/server.js",
     "dev": "wrangler dev",
     "test": "node test/smoke.mjs && node test/advisor.mjs",
-    "deploy": "wrangler deploy"
+    "deploy": "node scripts/deploy.mjs"
+  },
+  "config": {
+    "wrangler": "4.105.0"
   },
   "engines": {
     "node": ">=20"

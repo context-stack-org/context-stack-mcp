@@ -1,4 +1,5 @@
 import { findResource } from "./stack-catalog.js";
+import { pinnedDocument, workerProvenance } from "./provenance.js";
 import { advisorLimits, reserveAdvisorBudget } from "./advisor-budget.js";
 
 export const ADVISOR_MODEL_ID = "@cf/meta/llama-3.1-8b-instruct-fast";
@@ -71,12 +72,12 @@ function cleanResponse(body, status = 200) {
   });
 }
 
-function provenance(env, sourceIds) {
+function provenance(env, model, sourceIds, documents) {
   return {
-    model_id: env?.ADVISOR_MODEL_ID ?? ADVISOR_MODEL_ID,
-    application_revision: env?.ADVISOR_APP_REVISION ?? "local",
-    worker_version_id: env?.ADVISOR_WORKER_VERSION_ID ?? "local",
-    source_ids: sourceIds
+    model_id: model,
+    ...workerProvenance(env),
+    source_ids: sourceIds,
+    sources: documents.map(({ id, source }) => ({ id, ...source }))
   };
 }
 
@@ -94,15 +95,14 @@ async function loadDocuments(route, fetchImpl = fetch) {
   for (const id of route.documents) {
     const resource = findResource(id);
     if (!resource) continue;
-    let text = resource.text ?? "";
-    if (!text && resource.sourceUrl) {
-      const response = await fetchImpl(resource.sourceUrl, {
-        headers: { accept: "text/plain,text/markdown,*/*", "user-agent": "context-stack-mcp-advisor/0.1.0" }
-      });
-      if (!response.ok) throw new Error(`Source unavailable: ${id}`);
-      text = await response.text();
-    }
-    documents.push({ id, title: resource.title, text: text.slice(0, 20_000) });
+    const source = pinnedDocument(resource.sourceUrl);
+    if (!source) throw new Error(`Source revision unavailable: ${id}`);
+    const response = await fetchImpl(source.rawUrl, {
+      headers: { accept: "text/plain,text/markdown,*/*", "user-agent": "context-stack-mcp-advisor/0.1.0" }
+    });
+    if (!response.ok) throw new Error(`Source unavailable: ${id}`);
+    const text = await response.text();
+    documents.push({ id, title: resource.title, text: text.slice(0, 20_000), source: source.file });
   }
   return documents;
 }
@@ -311,7 +311,7 @@ export async function handleAdvisorRequest(request, env = {}, options = {}) {
       explanation: output.explanation,
       caveats: output.caveats,
       sources: sourceIds,
-      provenance: provenance({ ...env, ADVISOR_MODEL_ID: model }, sourceIds),
+      provenance: provenance(env, model, sourceIds, documents),
       data_terms: dataTerms()
     });
   } catch {

@@ -1,4 +1,5 @@
 import { SERVER, findProject, findResource, glossary, projects, resources, stackOverview } from "../stack-catalog.js";
+import { recommendationProvenance } from "../provenance.js";
 
 const JSON_RPC = "2.0";
 const PROTOCOL_VERSION_META = "io.modelcontextprotocol/protocolVersion";
@@ -247,8 +248,18 @@ async function callTool(params, context = {}) {
     case "get_project":
       return textResult(formatProject(args.project));
 
-    case "recommend_project":
-      return textResult(recommendProject(args.question, args.deliveryModel));
+    case "recommend_project": {
+      if (typeof args.question !== "string" || !args.question.trim() ||
+          (args.deliveryModel !== undefined && typeof args.deliveryModel !== "string") ||
+          Object.keys(args).some((key) => key !== "question" && key !== "deliveryModel")) {
+        throw invalidParams("Provide a non-empty question and an optional string deliveryModel.", { httpStatus: 400 });
+      }
+      const { text, firstRead } = recommendProject(args.question, args.deliveryModel);
+      return {
+        ...textResult(text),
+        structuredContent: { provenance: recommendationProvenance(context.env, firstRead) }
+      };
+    }
 
     case "get_glossary_term":
       return textResult(getGlossaryTerm(args.term));
@@ -350,7 +361,8 @@ function recommendProject(question = "", deliveryModel = "") {
   const project = findProject(primary) ?? findProject("context-stack");
 
   const sequence = unique.length ? unique.join(" -> ") : "context-stack -> ContextOps or ContextBoundary after discovery";
-  return `Recommended starting point: ${project.name}\n\nWhy: ${project.summary}\n\nSuggested sequence: ${sequence}\n\nFirst read: ${project.docs[0]?.url ?? project.repo}\n\nRule: keep probabilistic interpretation inside deterministic governance boundaries.`;
+  const firstRead = project.docs[0]?.url ?? project.repo;
+  return { firstRead, text: `Recommended starting point: ${project.name}\n\nWhy: ${project.summary}\n\nSuggested sequence: ${sequence}\n\nFirst read: ${firstRead}\n\nRule: keep probabilistic interpretation inside deterministic governance boundaries.` };
 }
 
 function getGlossaryTerm(term = "") {
@@ -446,7 +458,9 @@ function requestedProtocolVersion(request, context) {
 }
 
 export function httpStatusForResponse(response) {
-  return response?.error?.code === -32020 || response?.error?.code === -32022 ? 400 : 200;
+  const error = response?.error;
+  if (error?.code === -32020 || error?.code === -32022) return 400;
+  return error?.code === -32602 && error.data?.httpStatus === 400 ? 400 : 200;
 }
 
 function supportedProtocolVersion(version) {
@@ -514,8 +528,9 @@ function methodNotFound(method) {
   return error;
 }
 
-function invalidParams(message) {
+function invalidParams(message, data) {
   const error = new Error(message);
   error.code = -32602;
+  error.data = data;
   return error;
 }

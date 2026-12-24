@@ -12,13 +12,14 @@ routes = [
 binding = "AI"
 remote = true
 
+[version_metadata]
+binding = "CF_VERSION_METADATA"
+
 [observability]
 enabled = false
 
 [vars]
 ADVISOR_MODEL_ID = "@cf/meta/llama-3.1-8b-instruct-fast"
-ADVISOR_APP_REVISION = "local"
-ADVISOR_WORKER_VERSION_ID = "local"
 ADVISOR_DAILY_NEURONS = "10000"
 ADVISOR_PER_IP_REQUESTS = "20"
 ADVISOR_GLOBAL_REQUESTS = "100"

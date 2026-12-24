@@ -168,13 +168,28 @@ for (const injected of [
 // 7. Successful responses carry complete provenance.
 {
   const deps = makeDeps();
-  const body = await (await call({ routeKey: "egress", question }, deps)).json();
-  assert.deepEqual(body.provenance, {
+  const requested = [];
+  const body = await (await call({ routeKey: "egress", question }, {
+    ...deps,
+    fetchImpl(url) {
+      requested.push(url);
+      return documentsResponse(url);
+    }
+  })).json();
+  const { sources, ...runtime } = body.provenance;
+  assert.deepEqual(runtime, {
     model_id: ADVISOR_MODEL_ID,
     application_revision: "test-revision",
     worker_version_id: "test-worker-version",
     source_ids: route.documents
   });
+  assert.deepEqual(sources.map((source) => source.id), route.documents);
+  assert.deepEqual(sources.map((source) => source.path), ["FRAMEWORK.md", "RATIONALE.md", "DECISIONS.md"]);
+  for (const [index, source] of sources.entries()) {
+    assert.match(source.commit, /^[0-9a-f]{40}$/);
+    assert.match(source.url, /^https:\/\/github\.com\/context-stack-org\//);
+    assert.equal(requested[index], source.url.replace("github.com", "raw.githubusercontent.com").replace("/blob/", "/"));
+  }
 }
 
 // 8. Claim-ceiling validator rejects only status and compliance claims, not domain vocabulary.

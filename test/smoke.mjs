@@ -124,6 +124,7 @@ const recommendation = await handleJsonRpc({
     _meta: modernMeta
   }
 }, {
+  env: { CF_VERSION_METADATA: { id: "test-version-id", tag: "188eae3ae500" } },
   http: {
     protocolVersion: "2026-07-28",
     method: "tools/call",
@@ -131,6 +132,32 @@ const recommendation = await handleJsonRpc({
   }
 });
 assert.match(recommendation.result.content[0].text, /ContextOps/);
+
+const provenance = recommendation.result.structuredContent.provenance;
+const sourceBase = "https://github.com/context-stack-org/context-stack-mcp/blob/188eae3ae500/";
+assert.equal(provenance.worker_version_id, "test-version-id");
+assert.equal(provenance.application_revision, "188eae3ae500");
+assert.deepEqual(provenance.sources, ["src/mcp/handler.js", "src/stack-catalog.js"].map((path) => ({
+  path,
+  commit: "188eae3ae500",
+  url: sourceBase + path
+})));
+assert.equal(provenance.first_read.url, "https://github.com/context-stack-org/ContextOps/blob/485761c2a90a316882f61eab3e90c6d3f1df5e39/FRAMEWORK.md");
+
+for (const args of [{}, { question: " " }, { question: 42 }, { question: "Test", deliveryModel: null }]) {
+  const response = await worker.fetch(new Request("http://localhost/mcp", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      jsonrpc: "2.0",
+      id: 3,
+      method: "tools/call",
+      params: { name: "recommend_project", arguments: args }
+    })
+  }), {});
+  assert.equal(response.status, 400);
+  assert.equal((await response.json()).error.code, -32602);
+}
 
 const resources = await handleJsonRpc({
   jsonrpc: "2.0",

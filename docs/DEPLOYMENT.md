@@ -1,74 +1,29 @@
 # Deployment
 
-The intended public endpoint is:
-
-```text
-https://mcp.context-stack.org/mcp
-```
+The public MCP endpoint is https://mcp.context-stack.org/mcp. The health endpoint is https://mcp.context-stack.org/health.
 
 ## Cloudflare Workers
 
-The production runtime is Cloudflare Workers. Keep the public MCP endpoint unchanged:
+The Worker needs the Workers AI binding for the advisor model, a Durable Object for numeric advisor budget and rate-limit counters, and outbound HTTPS to `raw.githubusercontent.com` for public document reads.
 
-```text
-https://mcp.context-stack.org/mcp
+`ADVISOR_IP_SALT` is the HMAC key for daily per-IP budget pseudonyms. Configure it as a Cloudflare Worker secret. Keep its value out of tracked files and deployment logs.
+
+## Deploy from main
+
+On Windows use `npm.cmd`.
+
+```powershell
+npm.cmd test
+npm.cmd run deploy -- --dry-run
+npm.cmd run deploy
 ```
 
-Health endpoint:
+The script runs the exact Wrangler version in `package.json` with IPv4-first DNS and Node network-family autoselection disabled. It requires a clean main checkout. A production run fetches origin and checks that HEAD matches the published main. A dry run skips that Git fetch and compiles the Worker without uploading it.
 
-```text
-https://mcp.context-stack.org/health
-```
+The deploy tags the version with the first 12 characters of the Git commit and records the full commit in the version message. Cloudflare's `CF_VERSION_METADATA` binding returns the tag and version ID. `recommend_project` reports its bundled source files at that revision and separately links the suggested first read. `/advisor` reports the exact public document pins used in the prompt. Update and verify the pins in `src/provenance.js` when changing the advisor's source snapshot.
 
-## v0.1 Runtime Requirements
+Record the active version before deploying. If live probes fail, run `wrangler rollback <prior-version-id>` with the same pinned Wrangler and recheck the endpoint.
 
-- Cloudflare Workers runtime
-- HTTP POST support
-- Workers AI binding using the configured advisor model
-- Durable Object binding for numeric advisor budget and rate-limit counters only
-- Outbound HTTPS access to `raw.githubusercontent.com` for resource reads
-- Outbound HTTPS access to `api.github.com` for explicit write tools
-- No content storage required; the advisor budget Durable Object stores numeric counters only
+## Production controls
 
-## Worker Secrets
-
-| Secret | Purpose |
-|--------|---------|
-| `GITHUB_TOKEN` | GitHub PAT used by `update_file` and `create_file` |
-| `ADVISOR_IP_SALT` | HMAC key used to derive daily per-IP advisor budget pseudonyms |
-
-Set the secret with:
-
-```bash
-wrangler secret put GITHUB_TOKEN
-wrangler secret put ADVISOR_IP_SALT
-```
-
-Set both secrets before deployment. Do not commit either secret or place either value in `wrangler.toml`, `.dev.vars`, or any other tracked file.
-
-## Deploy
-
-```bash
-npm test
-wrangler deploy
-```
-
-Live tool-list check:
-
-```bash
-curl -X POST https://mcp.context-stack.org/mcp \
-  -H "content-type: application/json" \
-  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
-```
-
-## Production Controls
-
-Before public deployment:
-
-- Add rate limiting at the edge.
-- Keep request-body logging disabled and set `observability.enabled = false`.
-- Keep the advisor daily Neuron budget and per-IP/global request limits configured.
-- Log only aggregate method counts unless a user explicitly opts in.
-- Add uptime monitoring for `/health`.
-- Confirm `resources/read` can fetch canonical raw GitHub files.
-- Confirm write tools fail closed when `GITHUB_TOKEN` is missing.
+Keep request-body logging disabled, edge rate limiting enabled, and advisor budget and rate limits configured. Monitor `/health` and verify `tools/list`, `resources/list`, and a `resources/read` against production after deployment.
