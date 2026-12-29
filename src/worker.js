@@ -1,5 +1,5 @@
 import { SERVER } from "./stack-catalog.js";
-import { handleJsonRpc, httpStatusForResponse } from "./mcp/handler.js";
+import { handleJsonRpc, httpStatusForResponse, notificationStatus } from "./mcp/handler.js";
 import { handleAdvisorRequest } from "./advisor.js";
 import { AdvisorBudget } from "./advisor-budget.js";
 
@@ -74,11 +74,12 @@ export default {
       const body = await readBody(request);
       const payload = body.trim() ? JSON.parse(body) : null;
       requestSummary = summarizeRpcPayload(payload);
-      const response = await handleJsonRpc(payload, { env, http: httpMetadata(request.headers) });
+      const http = httpMetadata(request.headers);
+      const response = await handleJsonRpc(payload, { env, http });
       requestSummary = `${requestSummary} outcome=${summarizeRpcResponse(response)}`;
 
       if (response === null) {
-        return withCors(new Response(null, { status: 204 }));
+        return withCors(new Response(null, { status: notificationStatus(payload, http) }));
       }
 
       return jsonResponse(response, { status: httpStatusForResponse(response) });

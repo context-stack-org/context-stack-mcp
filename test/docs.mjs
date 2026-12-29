@@ -6,15 +6,16 @@ const rpc = async (method, params = {}) => handleJsonRpc({jsonrpc:"2.0", id:"doc
 const listed = (await rpc("resources/list")).result.resources
   .filter(resource => resource.uri.startsWith("context-stack://docs/"));
 assert.equal(listed.length,11);
-assert.equal(plainGlossary.length,18);
+assert.equal(plainGlossary.length,19);
 for(const entry of plainGlossary){
  for(const term of [entry.word,entry.technical_name,entry.shop_floor,...entry.also_called].filter(Boolean)){
   const answer=await rpc("tools/call",{name:"get_glossary_term",arguments:{term}});
   assert.ok(answer.result.content[0].text.includes(entry.meaning),term);
-  if(entry.limit)assert.ok(answer.result.content[0].text.includes(entry.limit),term);
+  if (entry.limit) assert.ok(answer.result.content[0].text.includes("Good to know: " + entry.limit), term);
+  else assert.ok(!answer.result.content[0].text.includes("Good to know:"), term);
  }
 }
-for(const term of ["subject rule","approval"]){
+for(const term of ["subject rule","approval","held step","step-up","signed approval","data level"]){
  const answer=await rpc("tools/call",{name:"get_glossary_term",arguments:{term}});
  assert.ok(answer.result.content[0].text.includes("Read more:"),term);
 }
@@ -37,4 +38,4 @@ try{
 }finally{
  globalThis.fetch=fetchBefore;
 }
-console.log("Docs resources and all 18 glossary entries passed.");
+console.log("Docs resources and all 19 glossary entries passed.");

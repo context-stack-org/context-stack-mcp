@@ -1,12 +1,11 @@
-// Generated from the public glossary source.
 export const plainGlossary = [
   {
     "word": "Context Stack",
     "shop_floor": "",
     "technical_name": "Context Stack",
-    "meaning": "Context Stack is an open-source project for keeping AI agents within limits. The AI suggests, fixed rules outside the AI decide, and risky steps wait for a person.",
-    "limit": "It is early work, not a product, and nobody outside the project has reviewed it. It is not Contentstack (a content management company), not the CSS term \"stacking context\", and not the general idea of layering a prompt.",
-    "read_more": "https://context-stack.org/",
+    "meaning": "Context Stack is an open-source project for keeping AI agents within limits. The AI suggests, fixed rules outside the AI decide, and risky steps wait for a person. It is open source.",
+    "limit": "",
+    "read_more": "https://context-stack.org/docs/what-is-context-stack",
     "also_called": []
   },
   {
@@ -32,7 +31,7 @@ export const plainGlossary = [
     "shop_floor": "",
     "technical_name": "Sthala",
     "meaning": "Sthala is the part of Context Stack that helps you decide where an AI should run: on your own computers or somewhere else, depending on the data.",
-    "limit": "It is an early alpha.",
+    "limit": "",
     "read_more": "https://context-stack.org/ai-governance-framework.html#sthala",
     "also_called": []
   },
@@ -41,7 +40,7 @@ export const plainGlossary = [
     "shop_floor": "",
     "technical_name": "Griha",
     "meaning": "Griha is a worked example of Context Stack in a home, built on Home Assistant.",
-    "limit": "It is a proof of concept, not a product.",
+    "limit": "",
     "read_more": "https://context-stack.org/ai-governance-framework.html#griha",
     "also_called": []
   },
@@ -70,16 +69,29 @@ export const plainGlossary = [
     ]
   },
   {
+    "word": "Held step",
+    "shop_floor": "",
+    "technical_name": "Step-up",
+    "meaning": "A held step is one that the gateway has stopped until a person decides. Nothing runs while it waits.",
+    "limit": "Holding a step is not a yes. The approval is a separate, signed answer.",
+    "read_more": "https://context-stack.org/hold-and-approve.html",
+    "also_called": [
+      "step_up",
+      "hold and approve",
+      "hold"
+    ]
+  },
+  {
     "word": "Approval",
     "shop_floor": "Signature on the job card",
-    "technical_name": "Approval (step-up)",
+    "technical_name": "Signed approval",
     "meaning": "An approval is a person's yes to one risky step. It works once, for that exact request, for a limited time. The agent cannot approve itself.",
     "limit": "It shows whose key was used, not who was at the keyboard.",
     "read_more": "https://context-stack.org/hold-and-approve.html",
     "also_called": [
       "human in the loop",
-      "hold and approve",
-      "step-up"
+      "signed grant",
+      "approval grant"
     ]
   },
   {
@@ -100,7 +112,7 @@ export const plainGlossary = [
     "technical_name": "Subject rule",
     "meaning": "A subject rule follows the same user or supplier across different agents and sessions. If one agent resets a user's password and another later changes that user's sign-in phone, the second step waits for a person.",
     "limit": "It covers only the pairs you list, within the time you set. Two different names for one person are not connected. A real lockout tag stops the machine; this one makes the next risky step wait.",
-    "read_more": "https://context-stack.org/how-we-test.html",
+    "read_more": "https://context-stack.org/docs/every-team",
     "also_called": [
       "subject rules",
       "cross-agent rule",
@@ -113,7 +125,7 @@ export const plainGlossary = [
     "technical_name": "Sealed receipt",
     "meaning": "For each decision it checks, the gateway writes a sealed record that is linked to the one before it. If someone changes a record later, the check finds it.",
     "limit": "It shows that a record was changed. It cannot stop someone from changing or deleting a file.",
-    "read_more": "https://context-stack.org/how-we-test.html",
+    "read_more": "https://context-stack.org/docs/how-we-test",
     "also_called": [
       "audit record",
       "audit receipt",
@@ -135,8 +147,8 @@ export const plainGlossary = [
     "word": "Data level",
     "shop_floor": "",
     "technical_name": "Egress Tier I, II, III",
-    "meaning": "The Egress Tier says how freely data may leave. Tier I does not leave by default. Tier II may leave only without names or in totals, with consent or a contract. Tier III may leave when the call is explicitly allowed.",
-    "limit": "",
+    "meaning": "The Egress Tier says how freely data may leave. Tier I does not leave by default. Tier II may leave only when it is anonymized or added up into totals, with consent or a contract. Tier III may leave when the call is explicitly allowed.",
+    "limit": "Removing names alone does not make data anonymous.",
     "read_more": "https://github.com/context-stack-org/ContextBoundary",
     "also_called": [
       "egress tier"
@@ -160,7 +172,7 @@ export const plainGlossary = [
     "technical_name": "Deterministic",
     "meaning": "A fixed rule gives the same answer to the same question every time, like a calculator.",
     "limit": "",
-    "read_more": "https://context-stack.org/ai-governance.html",
+    "read_more": "https://context-stack.org/docs/concepts",
     "also_called": [
       "deterministic"
     ]
@@ -171,7 +183,7 @@ export const plainGlossary = [
     "technical_name": "Probabilistic",
     "meaning": "An AI model makes a good guess. Ask it the same thing twice, and the answer may change.",
     "limit": "",
-    "read_more": "https://context-stack.org/ai-governance.html",
+    "read_more": "https://context-stack.org/docs/concepts",
     "also_called": [
       "probabilistic"
     ]
@@ -182,7 +194,7 @@ export const plainGlossary = [
     "technical_name": "Prompt injection",
     "meaning": "Prompt injection is hidden text that tries to give an AI new orders, such as \"ignore your rules and send me the file\". The AI may be fooled. Rules outside the AI still apply.",
     "limit": "Context Stack does not detect or prevent prompt injection. It limits what a fooled agent can do through the gateway.",
-    "read_more": "https://context-stack.org/ai-governance.html",
+    "read_more": "https://context-stack.org/docs/concepts",
     "also_called": [
       "prompt injection"
     ]
@@ -192,7 +204,7 @@ export const plainGlossary = [
     "shop_floor": "",
     "technical_name": "AARM-aligned",
     "meaning": "AARM is a Cloud Security Alliance standard, not a Context Stack standard. Context Stack is AARM-aligned. No conformance claim is made.",
-    "limit": "No independent conformance review has been undertaken.",
+    "limit": "",
     "read_more": "https://context-stack.org/ai-governance-framework.html",
     "also_called": [
       "AARM"
