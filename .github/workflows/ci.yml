@@ -24,3 +24,9 @@ jobs:
 
       - name: Run MCP tests
         run: npm test
+
+      - name: Run docs resource checks in the Workers runtime
+        run: |
+          pin=$(node -p "require('./package.json').config.wrangler")
+          npm install --no-save --no-package-lock "wrangler@$pin"
+          node test/worker-docs.mjs

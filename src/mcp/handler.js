@@ -420,13 +420,16 @@ function matches(text, needles) {
 async function fetchText(url, followRedirects = true) {
   if (!url) return "No source URL configured.";
   const response = await fetch(url, {
-    redirect: followRedirects ? "follow" : "error",
+    redirect: followRedirects ? "follow" : "manual",
     headers: {
       "accept": "text/plain,text/markdown,*/*",
       "user-agent": `${SERVER.name}/${SERVER.version}`
     }
   });
 
+  if (!followRedirects && [301, 302, 303, 307, 308].includes(response.status)) {
+    throw invalidParams(`Resource source redirected: ${url} (${response.status})`);
+  }
   if (!response.ok) {
     throw invalidParams(`Could not fetch resource source: ${url} (${response.status})`);
   }

@@ -23,7 +23,7 @@ const fetchBefore=globalThis.fetch;
 const seen=[];
 try{
  globalThis.fetch=(url, options)=>{
-  assert.equal(options.redirect,"error");
+  assert.equal(options.redirect,"manual");
   seen.push(url);
   return Promise.resolve(new Response("# Public docs\n",{status:200,headers:{"content-type":"text/markdown"}}));
  };
