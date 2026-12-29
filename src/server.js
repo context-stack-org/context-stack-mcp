@@ -1,6 +1,6 @@
 import http from "node:http";
 import { SERVER } from "./stack-catalog.js";
-import { handleJsonRpc, httpStatusForResponse } from "./mcp/handler.js";
+import { handleJsonRpc, httpStatusForResponse, notificationStatus } from "./mcp/handler.js";
 import { handleAdvisorRequest } from "./advisor.js";
 import { createInMemoryBudget } from "./advisor-budget.js";
 
@@ -80,11 +80,12 @@ const server = http.createServer(async (req, res) => {
     const body = await readBody(req);
     const payload = body.trim() ? JSON.parse(body) : null;
     requestSummary = summarizeRpcPayload(payload);
-    const response = await handleJsonRpc(payload, { http: httpMetadata(req.headers) });
+    const http = httpMetadata(req.headers);
+    const response = await handleJsonRpc(payload, { http });
     requestSummary = `${requestSummary} outcome=${summarizeRpcResponse(response)}`;
 
     if (response === null) {
-      res.writeHead(204);
+      res.writeHead(notificationStatus(payload, http));
       res.end();
       return;
     }

@@ -1,3 +1,4 @@
+import { plainGlossary } from "../glossary-data.js";
 import { SERVER, findProject, findResource, glossary, projects, resources, stackOverview } from "../stack-catalog.js";
 import { recommendationProvenance } from "../provenance.js";
 
@@ -154,8 +155,12 @@ async function handleSingle(request, context) {
 
   try {
     validateHttpRouting(request, context);
-    validateProtocolVersion(request, context);
-    const result = await routeMethod(request.method, request.params ?? {}, context);
+    const version = requestedProtocolVersion(request, context);
+    // A legacy initialize proposes a version. Only subsequent requests use an agreed version.
+    if (request.method !== "initialize" && !supportedProtocolVersion(version)) {
+      throw unsupportedProtocolVersion(version);
+    }
+    const result = await routeMethod(request.method, request.params ?? {}, context, version);
     if (isNotification) return null;
     return { jsonrpc: JSON_RPC, id, result };
   } catch (error) {
@@ -164,14 +169,14 @@ async function handleSingle(request, context) {
   }
 }
 
-async function routeMethod(method, params, context) {
+async function routeMethod(method, params, context, version) {
   switch (method) {
     case "server/discover":
       return discoverResult();
 
     case "initialize":
       return {
-        protocolVersion: supportedProtocolVersion(params.protocolVersion) ? params.protocolVersion : SERVER.legacyProtocolVersion,
+        protocolVersion: SUPPORTED_PROTOCOL_VERSIONS.includes(version) ? version : SERVER.legacyProtocolVersion,
         capabilities: {
           resources: {},
           prompts: {},
@@ -225,7 +230,7 @@ async function readResource(params) {
   const resource = findResource(params.uri);
   if (!resource) throw invalidParams(`Unknown resource URI: ${params.uri}`);
 
-  const text = resource.text ?? await fetchText(resource.sourceUrl);
+  const text = resource.text ?? await fetchText(resource.sourceUrl, resource.followRedirects);
   return completeResult({
     contents: [
       {
@@ -383,7 +388,20 @@ function recommendProject(question = "", deliveryModel = "") {
 }
 
 function getGlossaryTerm(term = "") {
-  const needle = term.toLowerCase().trim();
+  const needle = validateString(term, "term").trim().toLowerCase();
+  if (!needle) throw invalidParams("Provide a non-empty glossary term.");
+  const entry = plainGlossary.find(item =>
+    [item.word, item.technical_name, item.shop_floor, ...item.also_called]
+      .some(label => label.toLowerCase() === needle)
+  );
+  if (entry) {
+    return [
+      `${entry.word}: ${entry.meaning}`,
+      entry.limit && `Good to know: ${entry.limit}`,
+      `Read more: ${entry.read_more}`
+    ].filter(Boolean).join("\n");
+  }
+
   const exact = glossary.find((item) => item.term.toLowerCase() === needle);
   if (exact) return `${exact.term}: ${exact.definition}`;
 
@@ -399,9 +417,10 @@ function matches(text, needles) {
   return needles.some((needle) => text.includes(needle));
 }
 
-async function fetchText(url) {
+async function fetchText(url, followRedirects = true) {
   if (!url) return "No source URL configured.";
   const response = await fetch(url, {
+    redirect: followRedirects ? "follow" : "error",
     headers: {
       "accept": "text/plain,text/markdown,*/*",
       "user-agent": `${SERVER.name}/${SERVER.version}`
@@ -455,12 +474,6 @@ function completeResult(result) {
   };
 }
 
-function validateProtocolVersion(request, context) {
-  const requested = requestedProtocolVersion(request, context);
-  if (!requested || supportedProtocolVersion(requested)) return;
-  throw unsupportedProtocolVersion(requested);
-}
-
 function requestedProtocolVersion(request, context) {
   const bodyVersion = request.method === "initialize"
     ? request.params?.protocolVersion
@@ -472,6 +485,11 @@ function requestedProtocolVersion(request, context) {
   }
 
   return bodyVersion ?? headerVersion;
+}
+
+export function notificationStatus(payload, http) {
+  const version = http.protocolVersion ?? payload?.params?._meta?.[PROTOCOL_VERSION_META];
+  return version === SERVER.protocolVersion ? 204 : 202;
 }
 
 export function httpStatusForResponse(response) {

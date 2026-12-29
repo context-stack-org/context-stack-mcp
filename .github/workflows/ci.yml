@@ -22,5 +22,5 @@ jobs:
         with:
           node-version: 22
 
-      - name: Run smoke test
-        run: node test/smoke.mjs
+      - name: Run MCP tests
+        run: npm test

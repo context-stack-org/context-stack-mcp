@@ -1,5 +1,7 @@
 # context-stack-mcp
 
+Current status: v0.1.0 is live, with no tagged release. Official home: https://github.com/context-stack-org. Latest versions of all parts: https://context-stack.org/llms.txt
+
 Cloudflare Worker MCP endpoint for the Context Stack. It serves the stack's canonical resources and doctrine to AI clients.
 
 > Probabilistic intelligence must operate inside deterministic governance boundaries.

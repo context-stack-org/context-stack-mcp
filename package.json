@@ -8,7 +8,7 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "wrangler dev",
-    "test": "node test/smoke.mjs && node test/advisor.mjs",
+    "test": "node test/smoke.mjs && node test/advisor.mjs && node test/docs.mjs && node test/protocol.mjs",
     "deploy": "node scripts/deploy.mjs"
   },
   "config": {

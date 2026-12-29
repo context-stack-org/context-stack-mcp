@@ -96,6 +96,20 @@ export const projects = [
   }
 ];
 
+const docsPages = [
+  ["index", "Docs"],
+  ["what-is-context-stack", "What is Context Stack"],
+  ["every-team", "Every team has its own AI"],
+  ["plan-a-trial", "Plan a safe AI trial"],
+  ["concepts", "Words you will see"],
+  ["glossary", "Glossary"],
+  ["support-tickets", "Support tickets"],
+  ["run-the-tests", "Run the tests yourself"],
+  ["connect-ai", "Connect your AI assistant"],
+  ["how-we-test", "How we test"],
+  ["known-limits", "Known limits"]
+];
+
 export const resources = [
   {
     uri: "context-stack://overview",
@@ -176,7 +190,16 @@ export const resources = [
     description: "Reference implementation overview.",
     mimeType: "text/markdown",
     sourceUrl: `${raw}/Griha/main/README.md`
-  }
+  },
+  ...docsPages.map(([slug, title]) => ({
+    uri: `context-stack://docs/${slug}`,
+    name: `docs-${slug}`,
+    title,
+    description: "Read-only Context Stack documentation.",
+    mimeType: "text/markdown",
+    sourceUrl: `https://context-stack.org/docs/${slug}.md`,
+    followRedirects: false
+  }))
 ];
 
 export const glossary = [
