@@ -1,3 +1,4 @@
+import { plainGlossary } from "../glossary-data.js";
 import { SERVER, findProject, findResource, glossary, projects, resources, stackOverview } from "../stack-catalog.js";
 import { recommendationProvenance } from "../provenance.js";
 
@@ -225,7 +226,7 @@ async function readResource(params) {
   const resource = findResource(params.uri);
   if (!resource) throw invalidParams(`Unknown resource URI: ${params.uri}`);
 
-  const text = resource.text ?? await fetchText(resource.sourceUrl);
+  const text = resource.text ?? await fetchText(resource.sourceUrl, resource.followRedirects);
   return completeResult({
     contents: [
       {
@@ -383,7 +384,20 @@ function recommendProject(question = "", deliveryModel = "") {
 }
 
 function getGlossaryTerm(term = "") {
-  const needle = term.toLowerCase().trim();
+  const needle = validateString(term, "term").trim().toLowerCase();
+  if (!needle) throw invalidParams("Provide a non-empty glossary term.");
+  const entry = plainGlossary.find(item =>
+    [item.word, item.technical_name, item.shop_floor, ...item.also_called]
+      .some(label => label.toLowerCase() === needle)
+  );
+  if (entry) {
+    return [
+      `${entry.word}: ${entry.meaning}`,
+      entry.limit && `Limit: ${entry.limit}`,
+      `Read more: ${entry.read_more}`
+    ].filter(Boolean).join("\n");
+  }
+
   const exact = glossary.find((item) => item.term.toLowerCase() === needle);
   if (exact) return `${exact.term}: ${exact.definition}`;
 
@@ -399,9 +413,10 @@ function matches(text, needles) {
   return needles.some((needle) => text.includes(needle));
 }
 
-async function fetchText(url) {
+async function fetchText(url, followRedirects = true) {
   if (!url) return "No source URL configured.";
   const response = await fetch(url, {
+    redirect: followRedirects ? "follow" : "error",
     headers: {
       "accept": "text/plain,text/markdown,*/*",
       "user-agent": `${SERVER.name}/${SERVER.version}`

@@ -34,3 +34,7 @@ https://mcp.context-stack.org/mcp
 ```
 
 Do not publish this endpoint in other repos until DNS, runtime hosting, and HTTPS are verified.
+
+## Setup and checks
+
+Use Node.js 22 and run `npm test` (Windows: `npm.cmd test`). The suite checks MCP and advisor behavior with local fixtures.
