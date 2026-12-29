@@ -8,7 +8,7 @@ The composition is defined once, in COMPOSITION.md: https://github.com/context-s
 
 context-stack-mcp exposes public resources, prompts, and safe guidance tools for AI clients. It does not store user prompts or assessment answers by default.
 
-License: Apache 2.0. Status: v0.1 local implementation.
+License: Apache 2.0. Status: v0.1 live read-only endpoint.
 
 ## Core
 
