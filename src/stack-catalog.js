@@ -233,5 +233,5 @@ export function stackOverview() {
     .map((project) => `- ${project.name}: ${project.kind}. ${project.role}. Status: ${project.status}. Repo: ${project.repo}`)
     .join("\n");
 
-  return `# Context Stack\n\n> ${SERVER.doctrine}\n\n${COMPOSITION.oneLine}\n\nThe composition is defined once, in COMPOSITION.md: ${COMPOSITION.statement}\n\nThe Context Stack is an open-source AI governance stack under github.com/context-stack-org. It separates interpretation from authority: intelligence proposes, governance validates, execution authorizes.\n\n${rows}\n- contextboundary-gw: reference implementation. Reference gateway and conformance suite. Status: v2.6.0. Repo: ${gh}/contextboundary-gw\n`;
+  return `# Context Stack\n\n> ${SERVER.doctrine}\n\n${COMPOSITION.oneLine}\n\nThe composition is defined once, in COMPOSITION.md: ${COMPOSITION.statement}\n\nThe Context Stack is an open-source AI governance stack under github.com/context-stack-org. It separates interpretation from authority: intelligence proposes, governance validates, execution authorizes.\n\n${rows}\n- contextboundary-gw: reference implementation. Reference gateway and conformance suite. Status: v2.7.0. Repo: ${gh}/contextboundary-gw\n`;
 }
